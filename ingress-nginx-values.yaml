@@ -1,0 +1,12 @@
+controller:
+  admissionWebhooks:
+    enabled: false
+  extraArgs:
+    ingress-class: external-nginx
+  ingressClassResource:
+    name: external-nginx
+  service:
+    annotations:
+      networking.gke.io/load-balancer-type: External
+    loadBalancerIP: <STATIC_IP>
+  watchIngressWithoutClass: true

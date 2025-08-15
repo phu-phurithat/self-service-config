@@ -1,0 +1,92 @@
+backend:
+  replicas: 0
+compactor:
+  persistence:
+    annotations: {}
+    claims:
+    - name: data
+      size: 10Gi
+      storageClass: null
+  replicas: 2
+deploymentMode: Distributed
+distributor:
+  maxUnavailable: 1
+  replicas: 2
+gateway:
+  replicas: 2
+indexGateway:
+  maxUnavailable: 1
+  replicas: 2
+ingester:
+  maxUnavailable: 1
+  replicas: 3
+  zoneAwareReplication:
+    enabled: false
+loki:
+  commonConfig:
+    replication_factor: 2
+  compactor:
+    delete_request_store: gcs
+    retention_enabled: true
+  limits_config:
+    allow_structured_metadata: true
+    max_label_names_per_series: 20
+    retention_period: 168h
+  pattern_ingester:
+    enabled: true
+  querier:
+    max_concurrent: 16
+  ring:
+    kvstore:
+      store: memberlist
+  ruler:
+    enable_api: true
+  schemaConfig:
+    configs:
+    - chunks:
+        prefix: chunks_
+      from: "2024-04-01"
+      index:
+        period: 24h
+        prefix: loki_index_
+      object_store: gcs
+      schema: v13
+      store: tsdb
+  storage:
+    bucketNames:
+      chunks: loki-logs-prod000
+      ruler: loki-logs-prod000
+    object_store:
+      gcs:
+        bucket_name: loki-logs-prod000
+        service_account: |-
+          {
+            ...
+          }
+      type: gcs
+    type: gcs
+  storage_config:
+    tsdb_shipper:
+      active_index_directory: /var/loki/index
+      cache_location: /var/loki/cache
+      cache_ttl: 24h
+
+monitoring:
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: prometheus-grafana
+querier:
+  maxUnavailable: 1
+queryFrontend:
+  maxUnavailable: 1
+  replicas: 2
+queryScheduler:
+  replicas: 2
+read:
+  replicas: 0
+ruler:
+  maxUnavailable: 1
+  replicas: 2
+write:
+  replicas: 0
